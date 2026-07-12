@@ -1,23 +1,39 @@
-name: Build TVKPULZE Android APK
+name: TVKPULZE Android Build
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
 
+  workflow_dispatch:
+
+
 jobs:
-  android-build:
+
+  build-android:
+
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+
+
+      - name: Install npm packages
+        run: npm install
+
+
+      - name: Capacitor Sync
+        run: npx cap sync android
+
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -25,20 +41,29 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install Dependencies
-        run: npm install
 
-      - name: Sync Capacitor
-        run: npx cap sync android
-
-      - name: Build Debug APK
+      - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
+
+      - name: Build AAB
+        working-directory: android
+        run: |
+          ./gradlew bundleRelease
+
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TVKPULZE-APK
+          name: TVKPULZE-debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: TVKPULZE-release-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
