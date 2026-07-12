@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "102198419555",
+    "project_id": "tvkpulze",
+    "storage_bucket": "tvkpulze.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:102198419555:android:00ad2f5e625e4e705b5856",
+        "android_client_info": {
+          "package_name": "com.tvkpulze.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBe4OLE2kaj6N1chVvMU9lH0yIz_xrNK-k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
