@@ -2,13 +2,6 @@
   "appId": "com.tvkpulze.app",
   "appName": "TVK PULZE",
   "webDir": "www",
-  "server": {
-    "url": "https://tvkplus.pages.dev",
-    "cleartext": false,
-    "allowNavigation": [
-      "tvkplus.pages.dev"
-    ]
-  },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 2500,
