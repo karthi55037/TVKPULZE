@@ -525,7 +525,6 @@ const FETCH_QUERIES = [
   { q: "TVK cabinet minister", label: "Cabinet" }
 ];
 const WHEN = "14d";  // last 14 days
-const RSS2JSON = "https://api.rss2json.com/v1/api.json";
 
 // ----- State -----
 let live = [];
@@ -586,52 +585,96 @@ function autoCategory(text){
   return 'Party';
 }
 
-// ----- Thunderbit-style scraper -----
-async function scrapeOneQuery(queryObj){
-  // Build a Google News RSS URL restricted to the last WHEN days
-  const gnews = `https://news.google.com/rss/search?q=${encodeURIComponent(queryObj.q + ' when:' + WHEN)}&hl=en-IN&gl=IN&ceid=IN:en`;
-  const apiUrl = `${RSS2JSON}?rss_url=${encodeURIComponent(gnews)}`;
-  // rss2json free tier rate-limits aggressively, so retry with backoff
-  let lastErr;
-  for(let attempt = 0; attempt < 3; attempt++){
-    try {
-      const resp = await fetch(apiUrl);
-      if(resp.status === 429 || resp.status >= 500){
-        await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
-        continue;
-      }
-      if(!resp.ok) throw new Error('HTTP ' + resp.status + ' for query: ' + queryObj.q);
-      const data = await resp.json();
-      if(data.status !== 'ok') throw new Error(data.message || 'rss2json error');
-      lastErr = null;
-      return normaliseItems(data, queryObj);
-    } catch(e){
-      lastErr = e;
-      await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+async function fetchXmlViaProxy(gnewsUrl) {
+  // Try direct fetch first (perfect for native context / backends)
+  try {
+    const res = await fetch(gnewsUrl);
+    if (res.ok) {
+      const text = await res.text();
+      if (text && text.includes('<rss')) return text;
     }
+  } catch (e) {
+    console.warn("Direct fetch failed, trying CORS proxies...", e);
   }
-  throw lastErr || new Error('Unknown failure');
+
+  // Try corsproxy.io
+  try {
+    const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(gnewsUrl)}`;
+    const res = await fetch(proxyUrl);
+    if (res.ok) {
+      const text = await res.text();
+      if (text && text.includes('<rss')) return text;
+    }
+  } catch (e) {
+    console.warn("corsproxy.io failed...", e);
+  }
+
+  // Try api.allorigins.win
+  try {
+    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(gnewsUrl)}`;
+    const res = await fetch(proxyUrl);
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.contents) return json.contents;
+    }
+  } catch (e) {
+    console.warn("allorigins failed...", e);
+  }
+
+  throw new Error("All fetch methods failed for URL: " + gnewsUrl);
 }
 
-function normaliseItems(data, queryObj){
-  const sourceMap = parseSourceMap(data.feed && data.feed.link);
-  return (data.items || []).map(it => {
-    const stripped = stripSourceTag(it.title || '');
-    const cleanTitle = stripped.headline || '';
-    const sourceName = stripped.source || (data.feed && data.feed.title) || 'News';
-    const summary = cleanDescription(it.description) || cleanTitle;
-    const date = parsePubDate(it.pubDate);
-    return {
+function parseGoogleNewsXml(xmlText, queryObj) {
+  const parser = new DOMParser();
+  const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+  const items = xmlDoc.getElementsByTagName("item");
+  const parsedItems = [];
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const rawTitle = item.getElementsByTagName("title")[0]?.textContent || "";
+    const link = item.getElementsByTagName("link")[0]?.textContent || "";
+    const pubDateStr = item.getElementsByTagName("pubDate")[0]?.textContent || "";
+    const description = item.getElementsByTagName("description")[0]?.textContent || "";
+
+    const sourceEl = item.getElementsByTagName("source")[0];
+    let sourceName = sourceEl?.textContent || "";
+
+    const stripped = stripSourceTag(rawTitle);
+    const cleanTitle = stripped.headline || rawTitle;
+    if (!sourceName) {
+      sourceName = stripped.source || "Google News";
+    }
+
+    const summary = cleanDescription(description) || cleanTitle;
+    const date = parsePubDate(pubDateStr);
+
+    parsedItems.push({
       headline: String(cleanTitle).slice(0, 140),
       summary: String(summary).slice(0, 280),
       date: date,
       category: autoCategory(cleanTitle + ' ' + summary),
       source: sourceName,
-      url: it.link,
+      url: link,
       live: true,
       queryLabel: queryObj.label
-    };
-  }).filter(it => it.headline && it.date);
+    });
+  }
+
+  return parsedItems.filter(it => it.headline && it.date);
+}
+
+// ----- Thunderbit-style scraper -----
+async function scrapeOneQuery(queryObj){
+  // Build a Google News RSS URL restricted to the last WHEN days
+  const gnews = `https://news.google.com/rss/search?q=${encodeURIComponent(queryObj.q + ' when:' + WHEN)}&hl=en-IN&gl=IN&ceid=IN:en`;
+  try {
+    const xmlText = await fetchXmlViaProxy(gnews);
+    return parseGoogleNewsXml(xmlText, queryObj);
+  } catch (e) {
+    console.error("Failed to scrape query: " + queryObj.q, e);
+    throw e;
+  }
 }
 
 // Google News titles look like "Headline - Source Name" — split and return both
@@ -679,10 +722,8 @@ async function fetchLiveNews(){
 
   btn.disabled = true;
   btn.textContent = 'Fetching…';
-  statusDetail.textContent = `Scraping ${FETCH_QUERIES.length} Google News queries in parallel via rss2json…`;
+  statusDetail.textContent = `Scraping ${FETCH_QUERIES.length} Google News queries in parallel via CORS proxies…`;
 
-  // Run queries sequentially with a small delay — rss2json's free tier
-  // doesn't like bursts of concurrent requests from the same origin
   const results = [];
   for(const q of FETCH_QUERIES){
     try { results.push({ status:'fulfilled', value: await scrapeOneQuery(q) }); }
@@ -881,8 +922,8 @@ buildPills();
 buildTicker();
 render();
 
-// Optional: auto-fetch on first load (uncomment to enable)
-// fetchLiveNews();
+// Auto-fetch on first load
+fetchLiveNews();
 </script>
 </body>
 </html>

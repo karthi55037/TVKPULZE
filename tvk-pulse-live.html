@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TVK Pulse — Tamilaga Vettri Kazhagam News Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A120E;
+    --maroon:#7A1230;
+    --maroon-deep:#5A0C22;
+    --gold:#C9A227;
+    --gold-soft:#E4C766;
+    --parchment:#F3EBDA;
+    --parchment-2:#EAE0C8;
+    --teal:#2F6F5E;
+    --red:#B23A2E;
+    --line:rgba(26,18,14,0.14);
+    --shadow:0 18px 40px -20px rgba(26,18,14,0.35);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--gold-soft); color:var(--ink); }
+  a{ color:inherit; }
+
+  /* ===== Ticker ===== */
+  .ticker-wrap{
+    background:var(--ink); color:var(--parchment);
+    overflow:hidden; white-space:nowrap;
+    border-bottom:3px solid var(--gold);
+    position:relative;
+  }
+  .ticker-label{
+    position:absolute; left:0; top:0; bottom:0;
+    display:flex; align-items:center; gap:8px;
+    background:var(--red);
+    padding:0 16px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px; font-weight:600; letter-spacing:.12em;
+    z-index:2;
+  }
+  .ticker-label .dot{
+    width:7px;height:7px;border-radius:50%;background:#fff;
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.25;} }
+  .ticker-track{
+    display:inline-block;
+    padding-left:220px;
+    animation:scroll-left 38s linear infinite;
+  }
+  .ticker-track span{ margin-right:48px; font-size:13px; font-family:'IBM Plex Mono',monospace; opacity:.92;}
+  @keyframes scroll-left{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+  .ticker-inner{ padding:9px 0; }
+
+  /* ===== Header ===== */
+  header.masthead{
+    padding:44px 6vw 30px;
+    border-bottom:1px solid var(--line);
+    position:relative; overflow:hidden;
+  }
+  header.masthead::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(122,18,48,0.10), transparent 45%),
+      radial-gradient(circle at 5% 110%, rgba(201,162,39,0.14), transparent 40%);
+    pointer-events:none;
+  }
+  .masthead-row{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap;
+    position:relative; z-index:1;
+  }
+  .brand{ display:flex; flex-direction:column; gap:6px; }
+  .brand .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--maroon); font-weight:600;
+  }
+  .brand h1{
+    font-family:'Fraunces',serif; font-weight:900;
+    font-size:clamp(42px,7vw,84px);
+    line-height:0.92; margin:0; letter-spacing:-0.01em; color:var(--ink);
+  }
+  .brand h1 em{ font-style:italic; font-weight:500; color:var(--maroon); }
+  .brand .tagline{ font-size:15px; color:#4a3f37; max-width:520px; line-height:1.5; }
+  .status-card{
+    background:var(--ink); color:var(--parchment);
+    border-radius:14px; padding:16px 20px; min-width:280px;
+    box-shadow:var(--shadow);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .status-card .status-title{
+    display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--gold-soft); font-weight:600;
+  }
+  .status-card .status-title .dot{
+    width:8px;height:8px;border-radius:50%; background:#59d68c;
+    box-shadow:0 0 0 0 rgba(89,214,140,.7); animation:ring 2s infinite;
+  }
+  @keyframes ring{
+    0%{box-shadow:0 0 0 0 rgba(89,214,140,.55);}
+    70%{box-shadow:0 0 0 8px rgba(89,214,140,0);}
+    100%{box-shadow:0 0 0 0 rgba(89,214,140,0);}
+  }
+  .status-card .status-detail{ font-size:12.5px; margin-top:8px; opacity:.85; line-height:1.5; }
+  .status-card .status-row{ display:flex; gap:8px; margin-top:12px; }
+  .status-card button{
+    flex:1;
+    background:var(--gold); color:var(--ink); border:none;
+    padding:10px 12px; border-radius:8px; font-family:'Inter',sans-serif; font-weight:700; font-size:13px;
+    cursor:pointer; transition:transform .15s ease, background .15s ease;
+  }
+  .status-card button.secondary{ background:transparent; color:var(--gold-soft); border:1.5px solid var(--gold-soft); }
+  .status-card button:hover{ background:var(--gold-soft); transform:translateY(-1px); }
+  .status-card button.secondary:hover{ background:rgba(228,199,102,0.12); }
+  .status-card button:disabled{ opacity:.55; cursor:progress; transform:none; }
+  .status-card button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible{
+    outline:3px solid var(--teal); outline-offset:2px;
+  }
+  .thunderbit-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    margin-top:10px; padding:4px 8px; border-radius:6px;
+    background:rgba(201,162,39,0.15); color:var(--gold-soft);
+    font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .thunderbit-badge::before{
+    content:""; width:6px;height:6px;border-radius:50%; background:var(--gold);
+  }
+
+  /* ===== Controls ===== */
+  .controls{
+    display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+    padding:22px 6vw; background:var(--parchment-2); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:20;
+    backdrop-filter: blur(6px);
+  }
+  .search-box{
+    flex:1 1 260px; display:flex; align-items:center; gap:10px;
+    background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:10px 14px;
+  }
+  .search-box svg{ flex-shrink:0; opacity:.5;}
+  .search-box input{
+    border:none; outline:none; font-family:'Inter',sans-serif; font-size:14.5px; width:100%;
+    background:transparent; color:var(--ink);
+  }
+  select, .chip-select{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px;
+    border:1.5px solid var(--line); background:#fff; color:var(--ink);
+    padding:10px 14px; border-radius:10px; cursor:pointer;
+  }
+  .cat-pills{ display:flex; gap:8px; flex-wrap:wrap; }
+  .cat-pill{
+    border:1.5px solid var(--line); background:#fff; padding:8px 14px; border-radius:999px;
+    font-size:12.5px; font-weight:700; cursor:pointer; letter-spacing:.02em;
+    transition:all .15s ease; color:var(--ink); font-family:'Inter',sans-serif;
+  }
+  .cat-pill.active{ background:var(--maroon); color:#fff; border-color:var(--maroon); }
+  .cat-pill:hover:not(.active){ border-color:var(--maroon); }
+
+  /* ===== Layout ===== */
+  .layout{
+    display:grid; grid-template-columns:230px 1fr; gap:0;
+    max-width:1400px; margin:0 auto;
+  }
+  aside.rail{
+    padding:32px 22px; border-right:1px solid var(--line);
+  }
+  aside.rail h3{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:#7a6c5d; margin:0 0 14px;
+  }
+  .rail-stat{ margin-bottom:26px; }
+  .rail-stat .num{ font-family:'Fraunces',serif; font-weight:700; font-size:30px; color:var(--maroon); line-height:1;}
+  .rail-stat .lbl{ font-size:12px; color:#5c5045; margin-top:4px;}
+  .rail-legend{ display:flex; flex-direction:column; gap:9px; margin-top:6px;}
+  .rail-legend .row{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:#4a3f37;}
+  .rail-legend .swatch{ width:10px;height:10px;border-radius:3px; flex-shrink:0;}
+  .rail-note{
+    margin-top:30px; padding:14px; background:var(--parchment-2); border-radius:10px; font-size:12px;
+    line-height:1.6; color:#5c5045; border:1px dashed var(--line);
+  }
+
+  main.feed{ padding:32px 5vw 60px 32px; min-width:0; }
+
+  /* Featured */
+  .featured{
+    display:grid; grid-template-columns:1.3fr 1fr; gap:0;
+    background:var(--ink); color:var(--parchment);
+    border-radius:18px; overflow:hidden; margin-bottom:34px;
+    box-shadow:var(--shadow);
+  }
+  .featured-main{ padding:38px; display:flex; flex-direction:column; justify-content:center; gap:16px;}
+  .featured-tag{
+    display:inline-flex; align-self:flex-start; align-items:center; gap:6px;
+    background:var(--gold); color:var(--ink); font-family:'IBM Plex Mono',monospace; font-weight:700;
+    font-size:11px; letter-spacing:.1em; text-transform:uppercase; padding:5px 10px; border-radius:6px;
+  }
+  .featured-main h2{
+    font-family:'Fraunces',serif; font-weight:700; font-size:clamp(24px,2.6vw,34px); line-height:1.12; margin:0;
+  }
+  .featured-main p{ font-size:15px; line-height:1.65; color:#e6ddc9; margin:0; }
+  .featured-meta{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--gold-soft); }
+  .featured-side{
+    background:linear-gradient(160deg, var(--maroon), var(--maroon-deep));
+    padding:32px; display:flex; flex-direction:column; justify-content:space-between; gap:18px;
+  }
+  .featured-side .quote{ font-family:'Fraunces',serif; font-style:italic; font-size:18px; line-height:1.5; color:#fff;}
+  .featured-side .quote-src{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--gold-soft); text-transform:uppercase; letter-spacing:.08em;}
+
+  /* Grid */
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:20px;
+  }
+  .card{
+    background:#fff; border-radius:14px; padding:22px; border:1px solid var(--line);
+    display:flex; flex-direction:column; gap:12px; box-shadow:0 8px 22px -16px rgba(26,18,14,.3);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{ transform:translateY(-3px); box-shadow:0 16px 30px -16px rgba(26,18,14,.4); }
+  .card.live{ border:1.5px solid var(--gold); background:linear-gradient(180deg,#fff,#FFFBF0); }
+  .card-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .tag{
+    font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+    padding:4px 9px; border-radius:6px; color:#fff;
+  }
+  .tag.Governance{ background:var(--teal); }
+  .tag.Elections{ background:var(--maroon); }
+  .tag.Party{ background:#8a6d1e; }
+  .tag.National{ background:#3a4f8a; }
+  .tag.Controversy{ background:var(--red); }
+  .tag.Culture{ background:#6b4a8a; }
+  .tag.Tragedy{ background:#4a3f37; }
+  .live-badge{
+    font-family:'IBM Plex Mono',monospace; font-size:9.5px; font-weight:700; color:var(--maroon);
+    display:flex; align-items:center; gap:4px; letter-spacing:.08em;
+  }
+  .live-badge .dot{
+    width:6px;height:6px;border-radius:50%; background:var(--maroon);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  .card h3{ font-family:'Fraunces',serif; font-weight:600; font-size:19px; line-height:1.28; margin:0; }
+  .card p{ font-size:13.8px; line-height:1.6; color:#463b33; margin:0; flex:1; }
+  .card-foot{
+    display:flex; justify-content:space-between; align-items:center; font-family:'IBM Plex Mono',monospace;
+    font-size:11px; color:#8a7c6c; padding-top:10px; border-top:1px solid var(--line);
+  }
+  .card-foot .src{ font-weight:600; color:#5c5045; }
+  .card-foot a{ text-decoration:none; color:#7a1230; font-weight:600; }
+  .card-foot a:hover{ text-decoration:underline; }
+
+  .empty-state{
+    grid-column:1/-1; text-align:center; padding:60px 20px; color:#7a6c5d;
+    font-family:'IBM Plex Mono',monospace; font-size:13px;
+  }
+
+  /* Social */
+  .social-section{ margin-top:52px; }
+  .social-head{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:18px;}
+  .social-head h2{ font-family:'Fraunces',serif; font-size:26px; margin:0; }
+  .social-head p{ font-size:13px; color:#7a6c5d; max-width:440px; margin:0;}
+  .social-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+  .social-card{
+    border-radius:14px; padding:22px; color:#fff; display:flex; flex-direction:column; gap:14px; justify-content:space-between;
+    min-height:150px; text-decoration:none; transition:transform .18s ease;
+  }
+  .social-card:hover{ transform:translateY(-3px); }
+  .social-card .plat{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:12px; letter-spacing:.1em; text-transform:uppercase; opacity:.9;}
+  .social-card .cta{ font-family:'Inter',sans-serif; font-weight:700; font-size:14.5px; display:flex; align-items:center; gap:6px;}
+  .social-card.ig{ background:linear-gradient(135deg,#7A1230,#B23A2E,#C9A227); }
+  .social-card.yt{ background:linear-gradient(135deg,#1A120E,#5A0C22); }
+  .social-card.x{ background:linear-gradient(135deg,#1A120E,#2F6F5E); }
+  .social-card.fb{ background:linear-gradient(135deg,#2F6F5E,#1A120E); }
+
+  footer{
+    padding:34px 6vw 50px; border-top:1px solid var(--line); font-size:12.5px; color:#7a6c5d;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+
+  @media (max-width: 900px){
+    .layout{ grid-template-columns:1fr; }
+    aside.rail{ border-right:none; border-bottom:1px solid var(--line); display:flex; gap:30px; overflow-x:auto; padding:24px 5vw; }
+    .rail-stat{ margin-bottom:0; flex-shrink:0; }
+    .rail-note{ display:none; }
+    main.feed{ padding:28px 5vw 50px; }
+    .featured{ grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ticker-track, .status-card .dot, .live-badge .dot{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker-wrap">
+  <div class="ticker-label"><span class="dot"></span> BREAKING</div>
+  <div class="ticker-inner">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="masthead-row">
+    <div class="brand">
+      <span class="eyebrow">Independent news digest · unofficial</span>
+      <h1>TVK <em>Pulse</em></h1>
+      <p class="tagline">Every announcement, campaign move and governance update from Tamilaga Vettri Kazhagam and Chief Minister C. Joseph Vijay's administration — compiled, tagged and searchable in one place.</p>
+    </div>
+    <div class="status-card">
+      <div class="status-title"><span class="dot"></span> Live-fetch status</div>
+      <div class="status-detail" id="statusDetail">Loaded 23 curated stories. Click below to pull the latest from Google News across The Hindu, Times of India, NDTV, Deccan Herald and more.</div>
+      <div class="status-row">
+        <button id="fetchBtn">Fetch latest news now</button>
+        <button id="clearLiveBtn" class="secondary" title="Remove live-fetched items">Clear live</button>
+      </div>
+      <span class="thunderbit-badge">Powered by Thunderbit-style RSS scraper</span>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-box">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="searchInput" type="text" placeholder="Search headlines, ministers, places…">
+  </div>
+  <select id="sortSelect">
+    <option value="new">Newest first</option>
+    <option value="old">Oldest first</option>
+  </select>
+  <select id="sourceFilter">
+    <option value="all">All sources</option>
+    <option value="live">Live-fetched only</option>
+    <option value="curated">Curated only</option>
+  </select>
+  <div class="cat-pills" id="catPills"></div>
+</div>
+
+<div class="layout">
+  <aside class="rail">
+    <div class="rail-stat">
+      <div class="num" id="statTotal">23</div>
+      <div class="lbl">stories tracked</div>
+    </div>
+    <div class="rail-stat">
+      <div class="num" id="statLive">0</div>
+      <div class="lbl">from live fetch</div>
+    </div>
+    <div class="rail-stat">
+      <div class="num" id="statSources">0</div>
+      <div class="lbl">unique sources</div>
+    </div>
+    <div>
+      <h3>Categories</h3>
+      <div class="rail-legend" id="legend"></div>
+    </div>
+    <div class="rail-note">TVK Pulse compiles public reporting on Tamilaga Vettri Kazhagam. Not affiliated with the party. Live fetches pull Google News RSS via the rss2json public endpoint and may need double-checking against the original article.</div>
+  </aside>
+
+  <main class="feed">
+    <div class="featured" id="featuredBlock"></div>
+    <div class="grid" id="cardGrid"></div>
+
+    <div class="social-section">
+      <div class="social-head">
+        <h2>Follow the official channels</h2>
+        <p>Live scraping of Instagram, YouTube and X isn't possible from a static page — those platforms require login and block outside requests. These links go straight to the source.</p>
+      </div>
+      <div class="social-grid">
+        <a class="social-card ig" href="https://www.instagram.com/tvkvijayhq/" target="_blank" rel="noopener">
+          <span class="plat">Instagram · @tvkvijayhq</span>
+          <span class="cta">Open official account →</span>
+        </a>
+        <a class="social-card yt" href="https://www.youtube.com/@TVKVijayHQ-Offl" target="_blank" rel="noopener">
+          <span class="plat">YouTube · @TVKVijayHQ-Offl</span>
+          <span class="cta">Watch official uploads →</span>
+        </a>
+        <a class="social-card x" href="https://x.com/TVKVijayHQ" target="_blank" rel="noopener">
+          <span class="plat">X · @TVKVijayHQ</span>
+          <span class="cta">Open official account →</span>
+        </a>
+        <a class="social-card fb" href="https://www.facebook.com/TVKVijayHQ/" target="_blank" rel="noopener">
+          <span class="plat">Facebook · TVKVijayHQ</span>
+          <span class="cta">Open official page →</span>
+        </a>
+        <a class="social-card ig" href="https://www.instagram.com/tvkpartyhq/" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#5A0C22,#7A1230,#8a6d1e);">
+          <span class="plat">Instagram · @tvkpartyhq</span>
+          <span class="cta">Party HQ account →</span>
+        </a>
+        <a class="social-card x" href="https://x.com/TVKPartyHQ" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#1A120E,#8a6d1e);">
+          <span class="plat">X · @TVKPartyHQ</span>
+          <span class="cta">Party HQ account →</span>
+        </a>
+        <a class="social-card fb" href="https://www.facebook.com/tvkpartyhq/" target="_blank" rel="noopener">
+          <span class="plat">Facebook · tvkpartyhq</span>
+          <span class="cta">Party HQ page →</span>
+        </a>
+        <a class="social-card yt" href="https://tvkvijay.com/en" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#7A1230,#1A120E);">
+          <span class="plat">Official website</span>
+          <span class="cta">tvkvijay.com →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="social-section" id="aboutSection">
+      <div class="social-head">
+        <h2>About the party, from its own site</h2>
+        <p>A short, independent summary of how tvkvijay.com describes itself — paraphrased, not copied.</p>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+        <div class="card">
+          <span class="tag Party">Mission</span>
+          <h3>People-first, welfare-led</h3>
+          <p>The party describes itself as a people-centric movement built on welfare-driven action rather than rhetoric, with strong founding principles behind every initiative.</p>
+        </div>
+        <div class="card">
+          <span class="tag Party">Origins</span>
+          <h3>From fan movement to political party</h3>
+          <p>TVK traces its roots to a supporters' welfare association founded around Vijay in the early 1990s, which grew from a fan network into a service organisation and eventually a political movement carrying the call "Work! Rise! You Can!"</p>
+        </div>
+        <div class="card">
+          <span class="tag Governance">Structure</span>
+          <h3>District-by-district organisation</h3>
+          <p>The site maps out post-holders and organisational wings across Tamil Nadu's districts, alongside published committees and leadership pages.</p>
+        </div>
+        <div class="card">
+          <span class="tag Elections">2026 election hub</span>
+          <h3>Candidates, guarantees, disclosures</h3>
+          <p>A dedicated election section lists the party's 2026 candidates, its published manifesto of guarantees, and formal campaign finance disclosures.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <span>TVK Pulse — an independent, AI-compiled digest. Not affiliated with Tamilaga Vettri Kazhagam.</span>
+  <span id="lastUpdated">Compiled July 2026</span>
+</footer>
+
+<script>
+"use strict";
+
+/* =========================================================================
+   TVK Pulse — Thunderbit-style live news fetcher
+   -------------------------------------------------------------------------
+   "Thunderbit" here means: a multi-source scraper that runs in the browser.
+   We hit Google News RSS for several search angles, route them through
+   the CORS-friendly rss2json endpoint, normalise the results, dedupe
+   against the seed archive, auto-categorise, and render with a LIVE badge.
+   ========================================================================= */
+
+const CATEGORY_COLORS = {
+  Governance: '#2F6F5E', Elections: '#7A1230', Party: '#8a6d1e',
+  National: '#3a4f8a', Controversy: '#B23A2E', Culture: '#6b4a8a', Tragedy: '#4a3f37'
+};
+
+const VALID_CATEGORIES = Object.keys(CATEGORY_COLORS);
+
+// ----- Curated seed archive (unchanged from previous version) -----
+const SEED = [
+{ headline:"Vijay announces launch of Tamilaga Vettri Kazhagam", date:"2024-02-02", category:"Party",
+  summary:"Actor-turned-politician C. Joseph Vijay formally announced his new party and confirmed plans to contest the 2026 Tamil Nadu assembly election.", source:"Party history" },
+{ headline:"TVK positions itself as centre-left", date:"2024-09-15", category:"Party",
+  summary:"The party declared its ideological alignment with the legacies of Ambedkar, Periyar and Kamaraj, explicitly rejecting association with right-wing politics.", source:"Party history" },
+{ headline:"First political conference draws massive Vikravandi crowd", date:"2024-10-27", category:"Party",
+  summary:"TVK's inaugural conference reportedly attracted more than 800,000 attendees, followed days later by 26 resolutions criticising the central and state governments.", source:"Party history" },
+{ headline:"Large-scale membership and booth-agent drive announced", date:"2025-02-13", category:"Party",
+  summary:"The party unveiled plans to appoint over 70,000 booth-level agents and restructure its internal hierarchy ahead of the 2026 polls.", source:"Party history" },
+{ headline:"General council hands Vijay full control over party decisions", date:"2025-03-28", category:"Party",
+  summary:"A TVK general council meeting granted its founder sweeping authority over internal party decision-making.", source:"South First" },
+{ headline:"Cleric issues edict against Vijay over iftar remarks", date:"2025-04-16", category:"Controversy",
+  summary:"A prominent Muslim cleric issued a religious edict criticising Vijay, citing an iftar gathering and objections to some of his earlier film roles.", source:"Public reporting" },
+{ headline:"Fatal crowd crush at Karur campaign rally", date:"2025-09-27", category:"Tragedy",
+  summary:"A crush at a Vijay rally near Karur killed at least 41 people and injured 80 others; Vijay announced compensation for victims' families and later met them in person.", source:"Public reporting" },
+{ headline:"Expelled AIADMK leader Sengottaiyan joins TVK", date:"2025-11-26", category:"Party",
+  summary:"Former Tamil Nadu minister K.A. Sengottaiyan, expelled from AIADMK, crossed over to join TVK ahead of the assembly election.", source:"The Hindu" },
+{ headline:"Nanjil Sampath named TVK campaign secretary", date:"2025-12-07", category:"Party",
+  summary:"The appointment came as the party finalised its organisational structure in the run-up to the 2026 election.", source:"Times of India" },
+{ headline:"Fake accounts impersonating media outlets traced to supporters", date:"2026-03-04", category:"Controversy",
+  summary:"Several fake social media accounts posing as news organisations and spreading defamatory content about journalists were linked to TVK supporters, drawing condemnation from the Chennai Press Club.", source:"Public reporting" },
+{ headline:"Vijay unveils women-focused campaign promises", date:"2026-03-07", category:"Elections",
+  summary:"At a Mahabalipuram event marking International Women's Day, Vijay announced pledges including monthly financial assistance, free cooking-gas cylinders and free bus travel for women.", source:"Public reporting" },
+{ headline:"TVK confirms solo run, releases manifesto and candidate list", date:"2026-03-29", category:"Elections",
+  summary:"The party confirmed it would contest every seat alone, released its full candidate list and manifesto, and Vijay filed his nomination from Perambur.", source:"Public reporting" },
+{ headline:"TVK emerges as single largest party with 108 seats", date:"2026-05-04", category:"Elections",
+  summary:"Official results gave TVK 108 of 234 assembly seats, ahead of DMK and AIADMK, positioning Vijay to form the next government with allied parties.", source:"ECI results" },
+{ headline:"Vijay sworn in as Tamil Nadu's 13th Chief Minister", date:"2026-05-10", category:"Governance",
+  summary:"Backed by a 120-MLA coalition including Congress, the Left parties, VCK and IUML, Vijay took the oath of office, becoming the first Tamil Nadu chief minister in nearly six decades from outside the two dominant Dravidian parties.", source:"News on Air" },
+{ headline:"New cabinet formed with dedicated AI department", date:"2026-05-12", category:"Governance",
+  summary:"Nine ministers were sworn in and portfolios allocated; the government created a standalone Artificial Intelligence department, making Tamil Nadu only the second state in India to do so.", source:"Public reporting" },
+{ headline:"CM Vijay's first Delhi visit as Chief Minister", date:"2026-05-27", category:"National",
+  summary:"Vijay travelled to New Delhi for meetings with the Prime Minister and senior Union ministers, and raised the release of Tamil fishermen detained by Sri Lankan authorities.", source:"Deccan Chronicle" },
+{ headline:"Water-supply directive and by-election strategy talks", date:"2026-06-10", category:"Governance",
+  summary:"The Chief Minister ordered officials to guarantee uninterrupted water supply under a new central water mission agreement, while the party held internal talks on upcoming by-election candidates.", source:"Public reporting" },
+{ headline:"Directive issued on banners and public celebrations", date:"2026-05-12", category:"Party",
+  summary:"The party's official channels published a directive urging members to avoid causing public disturbance through banners and victory celebrations.", source:"TVK official site" },
+{ headline:"Entry guidelines published ahead of Trichy event", date:"2026-05-31", category:"Party",
+  summary:"Ahead of a large gathering in Tiruchirappalli, the party circulated official entry guidelines for attendees.", source:"TVK official site" },
+{ headline:"Party issues statement on Rajya Sabha elections", date:"2026-06-03", category:"National",
+  summary:"TVK's official channels published a statement addressing the upcoming Rajya Sabha elections, an early sign of the party positioning itself in national-level politics.", source:"TVK official site" },
+{ headline:"CM Vijay accuses DMK and AIADMK of working \u201chand in glove\u201d", date:"2026-07-10", category:"Controversy",
+  summary:"At a public meeting in Karur, Vijay alleged the two Dravidian parties were secretly cooperating despite presenting themselves as rivals, calling the DMK an \u201cevil force\u201d and the AIADMK a \u201cspent force,\u201d and accused both of misusing government departments to collect party funds.", source:"Deccan Herald" },
+{ headline:"AIADMK fires back, alleges TVK governance failures", date:"2026-07-11", category:"Controversy",
+  summary:"AIADMK rejected Vijay's claims as baseless and counter-attacked, pointing to reports of a major investment reportedly moving out of the state and citing power cuts and law-and-order concerns as evidence of governance shortcomings.", source:"IANS / Prokerala" },
+{ headline:"TVK celebrates 100 days in office with welfare roll-out", date:"2026-07-12", category:"Governance",
+  summary:"Marking 100 days since taking office, the Vijay-led government released a progress report covering the women\u2019s financial assistance scheme, free bus travel for women, and the new AI department\u2019s initial projects.", source:"TVK official site" }
+];
+
+// ----- Thunderbit-style fetch config -----
+const FETCH_QUERIES = [
+  { q: "Tamilaga Vettri Kazhagam", label: "Party" },
+  { q: "Vijay Tamil Nadu Chief Minister", label: "CM" },
+  { q: "TVK Perambur", label: "Constituency" },
+  { q: "Vijay DMK AIADMK", label: "Rivalry" },
+  { q: "Vijay 100 days Tamil Nadu", label: "Governance" },
+  { q: "TVK cabinet minister", label: "Cabinet" }
+];
+const WHEN = "14d";  // last 14 days
+
+// ----- State -----
+let live = [];
+let activeCategory = 'All';
+let sourceFilter = 'all';
+let featuredId = null;
+let isFetching = false;
+
+// ----- Helpers -----
+function escapeHtml(str){
+  if(str == null) return '';
+  return String(str).replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[c]));
+}
+
+function daysAgo(dateStr){
+  const d = new Date(dateStr + 'T00:00:00');
+  if(isNaN(d.getTime())) return '';
+  const diff = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if(diff <= 0) return 'today';
+  if(diff === 1) return '1 day ago';
+  return diff + ' days ago';
+}
+
+function fmtDate(dateStr){
+  const d = new Date(dateStr + 'T00:00:00');
+  if(isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+function fmtDateTime(dateStr){
+  const d = new Date(dateStr);
+  if(isNaN(d.getTime())) return dateStr;
+  return d.toLocaleString('en-US',{ dateStyle:'medium', timeStyle:'short' });
+}
+
+function allItems(){ return [...live, ...SEED]; }
+
+function stableId(it){
+  return it.date + '|' + (it.headline || '').slice(0, 80);
+}
+
+function normaliseHeadline(s){
+  return (s || '').toLowerCase().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// Auto-categorise a fetched item by keyword matching
+function autoCategory(text){
+  const t = (text || '').toLowerCase();
+  if(/\b(defect|poach|bribe|arrest|edict|slap|attack|kill|death|dies|crush|controversy|fir|complaint|scandal)\b/.test(t)) return 'Controversy';
+  if(/\b(election|nominat|seat|constitu|campaign|polling|ballot|manifesto|candidate)\b/.test(t)) return 'Elections';
+  if(/\b(minist|cabinet|portfoli|sworn|governor|policy|welfare|scheme|department|implement|directive|cabinet|order)\b/.test(t)) return 'Governance';
+  if(/\b(pm |prime minister|delhi|parliament|rajya sabha|union|cbi|national|modi|bjp|center|centre)\b/.test(t)) return 'National';
+  if(/\b(film|movie|actor|thalapathy|fans|maanadu|conference|booth|membership|annamalai|segal|union)\b/.test(t)) return 'Party';
+  if(/\b(temple|festival|heritage|tamil|culture|song|music|book)\b/.test(t)) return 'Culture';
+  if(/\b(crush|death|killed|dies|tragedy|injured|hospital)\b/.test(t)) return 'Tragedy';
+  return 'Party';
+}
+
+async function fetchXmlViaProxy(gnewsUrl) {
+  // Try direct fetch first (perfect for native context / backends)
+  try {
+    const res = await fetch(gnewsUrl);
+    if (res.ok) {
+      const text = await res.text();
+      if (text && text.includes('<rss')) return text;
+    }
+  } catch (e) {
+    console.warn("Direct fetch failed, trying CORS proxies...", e);
+  }
+
+  // Try corsproxy.io
+  try {
+    const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(gnewsUrl)}`;
+    const res = await fetch(proxyUrl);
+    if (res.ok) {
+      const text = await res.text();
+      if (text && text.includes('<rss')) return text;
+    }
+  } catch (e) {
+    console.warn("corsproxy.io failed...", e);
+  }
+
+  // Try api.allorigins.win
+  try {
+    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(gnewsUrl)}`;
+    const res = await fetch(proxyUrl);
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.contents) return json.contents;
+    }
+  } catch (e) {
+    console.warn("allorigins failed...", e);
+  }
+
+  throw new Error("All fetch methods failed for URL: " + gnewsUrl);
+}
+
+function parseGoogleNewsXml(xmlText, queryObj) {
+  const parser = new DOMParser();
+  const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+  const items = xmlDoc.getElementsByTagName("item");
+  const parsedItems = [];
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const rawTitle = item.getElementsByTagName("title")[0]?.textContent || "";
+    const link = item.getElementsByTagName("link")[0]?.textContent || "";
+    const pubDateStr = item.getElementsByTagName("pubDate")[0]?.textContent || "";
+    const description = item.getElementsByTagName("description")[0]?.textContent || "";
+
+    const sourceEl = item.getElementsByTagName("source")[0];
+    let sourceName = sourceEl?.textContent || "";
+
+    const stripped = stripSourceTag(rawTitle);
+    const cleanTitle = stripped.headline || rawTitle;
+    if (!sourceName) {
+      sourceName = stripped.source || "Google News";
+    }
+
+    const summary = cleanDescription(description) || cleanTitle;
+    const date = parsePubDate(pubDateStr);
+
+    parsedItems.push({
+      headline: String(cleanTitle).slice(0, 140),
+      summary: String(summary).slice(0, 280),
+      date: date,
+      category: autoCategory(cleanTitle + ' ' + summary),
+      source: sourceName,
+      url: link,
+      live: true,
+      queryLabel: queryObj.label
+    });
+  }
+
+  return parsedItems.filter(it => it.headline && it.date);
+}
+
+// ----- Thunderbit-style scraper -----
+async function scrapeOneQuery(queryObj){
+  // Build a Google News RSS URL restricted to the last WHEN days
+  const gnews = `https://news.google.com/rss/search?q=${encodeURIComponent(queryObj.q + ' when:' + WHEN)}&hl=en-IN&gl=IN&ceid=IN:en`;
+  try {
+    const xmlText = await fetchXmlViaProxy(gnews);
+    return parseGoogleNewsXml(xmlText, queryObj);
+  } catch (e) {
+    console.error("Failed to scrape query: " + queryObj.q, e);
+    throw e;
+  }
+}
+
+// Google News titles look like "Headline - Source Name" — split and return both
+function stripSourceTag(title){
+  if(!title) return '';
+  // last " - X" with X not containing a dash is the source
+  const m = title.match(/^(.*?)\s+-\s+([^-]+)$/);
+  if(m) return { headline: m[1].trim(), source: m[2].trim() };
+  return { headline: title.trim(), source: '' };
+}
+
+function cleanDescription(html){
+  if(!html) return '';
+  // Strip HTML tags
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  let txt = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+  // Many entries have a " - Source" suffix; cut it
+  const idx = txt.lastIndexOf(' - ');
+  if(idx > 40 && idx > txt.length - 40) txt = txt.slice(0, idx);
+  return txt;
+}
+
+function parseSourceMap(feedLink){
+  // Google News feed "link" contains the search URL; not useful. Return empty.
+  return {};
+}
+
+function parsePubDate(pubDate){
+  if(!pubDate) return new Date().toISOString().slice(0,10);
+  // Format like "2026-07-11 21:13:08"
+  const m = pubDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return `${m[1]}-${m[2]}-${m[3]}`;
+  const d = new Date(pubDate);
+  if(!isNaN(d.getTime())) return d.toISOString().slice(0,10);
+  return new Date().toISOString().slice(0,10);
+}
+
+async function fetchLiveNews(){
+  if(isFetching) return;
+  isFetching = true;
+  const btn = document.getElementById('fetchBtn');
+  const statusDetail = document.getElementById('statusDetail');
+  const lastUpdated = document.getElementById('lastUpdated');
+
+  btn.disabled = true;
+  btn.textContent = 'Fetching…';
+  statusDetail.textContent = `Scraping ${FETCH_QUERIES.length} Google News queries in parallel via CORS proxies…`;
+
+  const results = [];
+  for(const q of FETCH_QUERIES){
+    try { results.push({ status:'fulfilled', value: await scrapeOneQuery(q) }); }
+    catch(e){ results.push({ status:'rejected', reason: e }); }
+    await new Promise(r => setTimeout(r, 400));
+  }
+
+  const errors = [];
+  let merged = [];
+  for(let i = 0; i < results.length; i++){
+    const r = results[i];
+    if(r.status === 'fulfilled'){
+      merged = merged.concat(r.value);
+    } else {
+      errors.push(`${FETCH_QUERIES[i].label}: ${r.reason.message}`);
+    }
+  }
+
+  // Dedupe: by normalised headline, prefer newer
+  const seen = new Map();
+  for(const it of merged){
+    const key = normaliseHeadline(it.headline) + '|' + it.date;
+    if(!seen.has(key)) seen.set(key, it);
+  }
+  let deduped = Array.from(seen.values());
+
+  // Drop anything that's a near-duplicate of a SEED story
+  const seedKeys = new Set(SEED.map(s => normaliseHeadline(s.headline)));
+  deduped = deduped.filter(it => {
+    const nh = normaliseHeadline(it.headline);
+    for(const sk of seedKeys){
+      if(nh && (nh.includes(sk) || sk.includes(nh))) return false;
+    }
+    return true;
+  });
+
+  // Sort newest first
+  deduped.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  if(deduped.length === 0 && errors.length > 0){
+    statusDetail.innerHTML = `<strong>Live fetch failed.</strong> ${errors.map(escapeHtml).join(' · ')}<br>Showing the curated 23 stories.`;
+  } else if(deduped.length === 0){
+    statusDetail.textContent = 'Live fetch ran, but found nothing newer than the curated archive. Try again later.';
+  } else {
+    live = deduped;
+    statusDetail.innerHTML = `<strong>Pulled ${live.length} fresh ${live.length===1?'story':'stories'}</strong> from ${new Set(live.map(l => l.source)).size} sources. Items have a gold border and a LIVE FETCH badge.` + (errors.length ? `<br><span style="opacity:.7">Warnings: ${errors.map(escapeHtml).join(' · ')}</span>` : '');
+    buildPills();
+    buildTicker();
+  }
+
+  lastUpdated.textContent = 'Last live fetch: ' + fmtDateTime(new Date().toISOString());
+  render();
+
+  btn.disabled = false;
+  btn.textContent = 'Fetch latest news now';
+  isFetching = false;
+}
+
+// ----- Render -----
+function buildLegend(){
+  document.getElementById('legend').innerHTML =
+    Object.entries(CATEGORY_COLORS).map(([cat, color]) =>
+      `<div class="row"><span class="swatch" style="background:${color}"></span>${escapeHtml(cat)}</div>`
+    ).join('');
+}
+
+function buildPills(){
+  const cats = ['All', ...VALID_CATEGORIES];
+  const wrap = document.getElementById('catPills');
+  wrap.innerHTML = cats.map(c =>
+    `<button type="button" class="cat-pill ${c === activeCategory ? 'active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+  ).join('');
+  wrap.querySelectorAll('.cat-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.cat;
+      buildPills();
+      render();
+    });
+  });
+}
+
+function render(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const sortMode = document.getElementById('sortSelect').value;
+  let items = allItems().filter(it => {
+    const matchesCat = activeCategory === 'All' || it.category === activeCategory;
+    const matchesSrc = sourceFilter === 'all'
+      || (sourceFilter === 'live' && it.live)
+      || (sourceFilter === 'curated' && !it.live);
+    const haystack = (it.headline + ' ' + it.summary + ' ' + it.source + ' ' + (it.category || '')).toLowerCase();
+    const matchesQ = !q || haystack.includes(q);
+    return matchesCat && matchesSrc && matchesQ;
+  });
+  items.sort((a,b) => sortMode === 'new' ? new Date(b.date) - new Date(a.date) : new Date(a.date) - new Date(b.date));
+
+  // Pick featured: stable across re-renders
+  let featuredSource = null;
+  if(items.length > 0){
+    if(featuredId){
+      featuredSource = items.find(it => stableId(it) === featuredId) || null;
+    }
+    if(!featuredSource){
+      featuredSource = items[0];
+      featuredId = stableId(featuredSource);
+    }
+  } else {
+    const all = allItems().slice().sort((a,b) => new Date(b.date) - new Date(a.date));
+    if(all.length > 0){
+      featuredSource = all[0];
+      featuredId = stableId(featuredSource);
+    }
+  }
+  renderFeatured(featuredSource);
+
+  const grid = document.getElementById('cardGrid');
+  if(items.length === 0){
+    grid.innerHTML = `<div class="empty-state">No stories match that search. Try a different keyword, category, or source filter.</div>`;
+  } else {
+    grid.innerHTML = items.map(it => `
+      <article class="card ${it.live ? 'live' : ''}">
+        <div class="card-top">
+          <span class="tag ${escapeHtml(it.category)}">${escapeHtml(it.category)}</span>
+          ${it.live ? '<span class="live-badge"><span class="dot"></span>LIVE FETCH</span>' : ''}
+        </div>
+        <h3>${escapeHtml(it.headline)}</h3>
+        <p>${escapeHtml(it.summary)}</p>
+        <div class="card-foot">
+          <span class="src">${escapeHtml(it.source)}</span>
+          <span>${fmtDate(it.date)} · ${daysAgo(it.date)}${it.url ? ` · <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener">read →</a>` : ''}</span>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  // Stats
+  const sources = new Set(allItems().map(it => it.source));
+  document.getElementById('statTotal').textContent = allItems().length;
+  document.getElementById('statLive').textContent = live.length;
+  document.getElementById('statSources').textContent = sources.size;
+}
+
+function renderFeatured(it){
+  const block = document.getElementById('featuredBlock');
+  if(!it){
+    block.innerHTML = '';
+    block.style.display = 'none';
+    return;
+  }
+  block.style.display = '';
+  block.innerHTML = `
+    <div class="featured-main">
+      <span class="featured-tag">${it.live ? 'Latest · Live fetch' : 'Most recent'}</span>
+      <h2>${escapeHtml(it.headline)}</h2>
+      <p>${escapeHtml(it.summary)}</p>
+      <span class="featured-meta">${escapeHtml(it.source)} · ${fmtDate(it.date)} · ${daysAgo(it.date)}${it.url ? ` · <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" style="color:var(--gold-soft);text-decoration:underline;">read original →</a>` : ''}</span>
+    </div>
+    <div class="featured-side">
+      <div class="quote">"Every guarantee carries a financial commitment and a delivery timeline."</div>
+      <div class="quote-src">— TVK governing manifesto, paraphrased summary</div>
+    </div>
+  `;
+}
+
+function buildTicker(){
+  const track = document.getElementById('tickerTrack');
+  const items = allItems().slice().sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 12);
+  if(items.length === 0){
+    track.innerHTML = '<span>No headlines yet.</span>';
+    return;
+  }
+  const html = items.map(it => `<span>${escapeHtml(it.headline)} — ${fmtDate(it.date)}${it.live ? ' ⚡' : ''}</span>`).join('');
+  track.innerHTML = html + html;
+}
+
+// ----- Wire up controls -----
+document.getElementById('searchInput').addEventListener('input', render);
+document.getElementById('sortSelect').addEventListener('change', render);
+document.getElementById('sourceFilter').addEventListener('change', e => {
+  sourceFilter = e.target.value;
+  render();
+});
+document.getElementById('fetchBtn').addEventListener('click', fetchLiveNews);
+document.getElementById('clearLiveBtn').addEventListener('click', () => {
+  if(live.length === 0) return;
+  live = [];
+  featuredId = null;
+  document.getElementById('statusDetail').textContent = 'Cleared live-fetched stories. Showing the curated 23-story archive.';
+  buildPills();
+  buildTicker();
+  render();
+});
+
+// ----- Init -----
+buildLegend();
+buildPills();
+buildTicker();
+render();
+
+// Auto-fetch on first load
+fetchLiveNews();
+</script>
+</body>
+</html>
