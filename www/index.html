@@ -588,50 +588,67 @@ function autoCategory(text){
 
 // ----- Thunderbit-style scraper -----
 async function scrapeOneQuery(queryObj){
-  // Build a Google News RSS URL restricted to the last WHEN days
   const gnews = `https://news.google.com/rss/search?q=${encodeURIComponent(queryObj.q + ' when:' + WHEN)}&hl=en-IN&gl=IN&ceid=IN:en`;
-  const apiUrl = `${RSS2JSON}?rss_url=${encodeURIComponent(gnews)}`;
-  // rss2json free tier rate-limits aggressively, so retry with backoff
+
+  // Try fetching directly first, then fall back to free CORS proxies
+  const urlsToTry = [
+    gnews, // Direct fetch
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(gnews)}`,
+    `https://corsproxy.io/?${encodeURIComponent(gnews)}`
+  ];
+
   let lastErr;
-  for(let attempt = 0; attempt < 3; attempt++){
+  for(const url of urlsToTry){
     try {
-      const resp = await fetch(apiUrl);
-      if(resp.status === 429 || resp.status >= 500){
-        await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
-        continue;
+      const resp = await fetch(url);
+      if(!resp.ok) continue;
+      const xmlText = await resp.text();
+
+      // Parse RSS XML using native DOMParser
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+
+      // Check if it parsed successfully
+      const parserError = xmlDoc.getElementsByTagName("parsererror");
+      if(parserError.length > 0) continue;
+
+      const items = xmlDoc.getElementsByTagName("item");
+      const normalized = [];
+
+      for(let i = 0; i < items.length; i++){
+        const item = items[i];
+        const titleText = item.getElementsByTagName("title")[0]?.textContent || "";
+        const linkText = item.getElementsByTagName("link")[0]?.textContent || "";
+        const pubDateText = item.getElementsByTagName("pubDate")[0]?.textContent || "";
+        const descText = item.getElementsByTagName("description")[0]?.textContent || "";
+
+        const stripped = stripSourceTag(titleText);
+        const cleanTitle = stripped.headline || '';
+        const sourceName = stripped.source || 'News';
+        const summary = cleanDescription(descText) || cleanTitle;
+        const date = parsePubDate(pubDateText);
+
+        normalized.push({
+          headline: String(cleanTitle).slice(0, 140),
+          summary: String(summary).slice(0, 280),
+          date: date,
+          category: autoCategory(cleanTitle + ' ' + summary),
+          source: sourceName,
+          url: linkText,
+          live: true,
+          queryLabel: queryObj.label
+        });
       }
-      if(!resp.ok) throw new Error('HTTP ' + resp.status + ' for query: ' + queryObj.q);
-      const data = await resp.json();
-      if(data.status !== 'ok') throw new Error(data.message || 'rss2json error');
-      lastErr = null;
-      return normaliseItems(data, queryObj);
+
+      const filtered = normalized.filter(it => it.headline && it.date);
+      if(filtered.length > 0) {
+        return filtered;
+      }
     } catch(e){
       lastErr = e;
-      await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
     }
   }
-  throw lastErr || new Error('Unknown failure');
-}
-
-function normaliseItems(data, queryObj){
-  const sourceMap = parseSourceMap(data.feed && data.feed.link);
-  return (data.items || []).map(it => {
-    const stripped = stripSourceTag(it.title || '');
-    const cleanTitle = stripped.headline || '';
-    const sourceName = stripped.source || (data.feed && data.feed.title) || 'News';
-    const summary = cleanDescription(it.description) || cleanTitle;
-    const date = parsePubDate(it.pubDate);
-    return {
-      headline: String(cleanTitle).slice(0, 140),
-      summary: String(summary).slice(0, 280),
-      date: date,
-      category: autoCategory(cleanTitle + ' ' + summary),
-      source: sourceName,
-      url: it.link,
-      live: true,
-      queryLabel: queryObj.label
-    };
-  }).filter(it => it.headline && it.date);
+  throw lastErr || new Error('All CORS proxies failed for query: ' + queryObj.q);
 }
 
 // Google News titles look like "Headline - Source Name" — split and return both
@@ -881,8 +898,8 @@ buildPills();
 buildTicker();
 render();
 
-// Optional: auto-fetch on first load (uncomment to enable)
-// fetchLiveNews();
+// Auto-fetch on first load (always get live news!)
+fetchLiveNews();
 </script>
 <script src="cordova.js"></script>
 <script src="app.js"></script>
